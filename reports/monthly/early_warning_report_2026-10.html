@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Early Warning Report - 2026-10</title>
+<style>
+body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; max-width: 1000px; margin: 2rem auto;
+       padding: 0 1rem; color: #222; line-height: 1.5; }
+table { border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+th, td { border: 1px solid #ddd; padding: 4px 8px; text-align: left; }
+th { background: #f3f5f8; }
+img { max-width: 100%; border: 1px solid #eee; }
+code { background: #f3f5f8; padding: 0 3px; }
+</style></head><body>
+<h1>Early Warning Report - 2026-10</h1>
+<p>Reporting month: <strong>2026-10</strong> | Alerts: <strong>10</strong> (high 2, medium 6, low 2)</p>
+<p>Every alert names an owner and the layer of the platform to look at. That is the feedback
+loop: credit alerts go to Credit Risk / Collections, drift alerts go to Analytics (and back to
+Data Engineering if the inputs look broken), data-quality alerts go to Data Engineering.</p>
+<h2>Alerts this month</h2>
+<h3><code>segment_deterioration</code></h3>
+<p><strong>Owner:</strong> Credit Risk &amp; Partnerships | <strong>Layer:</strong> AI &amp; Analytics</p>
+<ul>
+<li><strong>HIGH</strong> (geography=Kano): PAR30 for geography Kano is 47.3%, up 41.6 points on its baseline level (5.7%) and 7.1x the portfolio (6.7%); it holds 5% of outstanding balance.</li>
+<li><strong>HIGH</strong> (partner_id=P05): PAR30 for partner_id P05 is 40.0%, up 34.9 points on its baseline level (5.2%) and 6.0x the portfolio (6.7%); it holds 10% of outstanding balance.</li>
+<li><strong>MEDIUM</strong> (geography=Abuja): PAR30 for geography Abuja is 17.8%, up 14.6 points on its baseline level (3.3%) and 2.7x the portfolio (6.7%); it holds 11% of outstanding balance.</li>
+<li><strong>MEDIUM</strong> (partner_channel=distributor): PAR30 for partner_channel distributor is 15.3%, up 11.7 points on its baseline level (3.6%) and 2.3x the portfolio (6.7%); it holds 32% of outstanding balance.</li>
+</ul>
+<p><strong>Next step:</strong> Open a review with the partner or segment, tighten limits for new applications from it and prioritise its delinquent loans for collections.</p>
+<h3><code>data_quality</code></h3>
+<p><strong>Owner:</strong> Data Engineering | <strong>Layer:</strong> Data Engineering</p>
+<ul>
+<li><strong>MEDIUM</strong> (table=loss_events): 1 of 65 loss_events records rejected (1.54%): impossible_value x1.</li>
+<li><strong>LOW</strong> (table=applications): 18 of 6112 applications records rejected (0.29%): missing_decision_status x6, duplicate_id x5, invalid_date x3, missing_id x2, broken_foreign_key x2.</li>
+<li><strong>LOW</strong> (table=scores): 20 of 9687 scores records rejected (0.21%): broken_foreign_key x20.</li>
+</ul>
+<p><strong>Next step:</strong> Inspect data/processed/rejected_records.csv and fix the issue at source so the next run does not drop records.</p>
+<h3><code>rising_30dpd</code></h3>
+<p><strong>Owner:</strong> Credit Risk &amp; Collections | <strong>Layer:</strong> AI &amp; Analytics</p>
+<ul>
+<li><strong>MEDIUM</strong> (portfolio): PAR30 rose to 6.7% from 6.2% last month, against a 6-month average of 4.6% (alert level 5.5%).</li>
+</ul>
+<p><strong>Next step:</strong> Review the collections queue and the most recent approval cohorts; check whether one partner or segment drives the rise (see segment_deterioration).</p>
+<h3><code>score_shift</code></h3>
+<p><strong>Owner:</strong> Analytics (Model Monitoring) | <strong>Layer:</strong> AI &amp; Analytics -&gt; Data Engineering</p>
+<ul>
+<li><strong>MEDIUM</strong> (partner_id=P07): Scores for partner_id P07 shifted: PSI 0.49 (KS p=0.0059), mean score 0.70 vs 0.61 at baseline; approval rate 85% vs 59%.</li>
+</ul>
+<p><strong>Next step:</strong> Compare feature drift, confirm with Data Engineering that the inputs are not broken, then decide whether the shift is real business change or a data issue.</p>
+<h3><code>writeoff_spike</code></h3>
+<p><strong>Owner:</strong> Collections &amp; Finance | <strong>Layer:</strong> AI &amp; Analytics</p>
+<ul>
+<li><strong>MEDIUM</strong> (portfolio): 9 write-offs totalling $31,058, 2.1x the 3-month average ($14,719).</li>
+</ul>
+<p><strong>Next step:</strong> Confirm the write-offs are genuine, update loss provisions and review recovery actions on the written-off loans.</p>
+<h2>Alert history (count by severity)</h2>
+<table>
+<thead>
+<tr>
+<th>reporting_month</th>
+<th>high</th>
+<th>low</th>
+<th>medium</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2025-11</td>
+<td>1</td>
+<td>0</td>
+<td>2</td>
+</tr>
+<tr>
+<td>2025-12</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2026-04</td>
+<td>2</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>2026-07</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+</tr>
+<tr>
+<td>2026-08</td>
+<td>4</td>
+<td>0</td>
+<td>2</td>
+</tr>
+<tr>
+<td>2026-09</td>
+<td>4</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>2026-10</td>
+<td>2</td>
+<td>2</td>
+<td>6</td>
+</tr>
+</tbody>
+</table>
+<p>Thresholds: see <code>ALERT_THRESHOLDS</code> in <code>src/utils/definitions.py</code> and <code>docs/metrics_dictionary.md</code>.</p>
+</body></html>

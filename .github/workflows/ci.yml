@@ -1,0 +1,46 @@
+# CI: the same checks a developer runs locally, plus a Docker build and smoke test.
+# Assumes this project folder is the repository root.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --frozen
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Tests
+        run: uv run pytest -q
+      - name: Run pipeline end to end
+        run: uv run python -m src.run_pipeline
+      - name: Upload reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporting-pack
+          path: reports/
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t risk-analytics:ci .
+      - name: Smoke test the API
+        run: |
+          docker run -d --name api -p 8001:8001 risk-analytics:ci
+          for i in $(seq 1 30); do curl -sf http://localhost:8001/health && break; sleep 1; done
+          curl -sf http://localhost:8001/portfolio-summary
+          curl -sf http://localhost:8001/alerts > /dev/null
+          docker logs api

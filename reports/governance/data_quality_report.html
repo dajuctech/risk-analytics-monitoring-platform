@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Data Quality Report</title>
+<style>
+body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; max-width: 1000px; margin: 2rem auto;
+       padding: 0 1rem; color: #222; line-height: 1.5; }
+table { border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+th, td { border: 1px solid #ddd; padding: 4px 8px; text-align: left; }
+th { background: #f3f5f8; }
+img { max-width: 100%; border: 1px solid #eee; }
+code { background: #f3f5f8; padding: 0 3px; }
+</style></head><body>
+<h1>Data Quality Report</h1>
+<p>Every raw record passes through <code>src/data/validate.py</code> before any metric is calculated.
+Rejected records are removed and logged in <code>data/processed/rejected_records.csv</code> with the rule
+that caught them; safe fixes (e.g. <code>"URBAN "</code> -&gt; <code>"urban"</code>) are logged in <code>data/processed/corrections.csv</code>.</p>
+<h2>Per table</h2>
+<table>
+<thead>
+<tr>
+<th>table</th>
+<th>rows_in</th>
+<th>rows_clean</th>
+<th>rows_rejected</th>
+<th>rows_corrected</th>
+<th>rejection_rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>partners</td>
+<td>8</td>
+<td>8</td>
+<td>0</td>
+<td>1</td>
+<td>0.00%</td>
+</tr>
+<tr>
+<td>borrowers</td>
+<td>3063</td>
+<td>3060</td>
+<td>3</td>
+<td>498</td>
+<td>0.10%</td>
+</tr>
+<tr>
+<td>applications</td>
+<td>6112</td>
+<td>6094</td>
+<td>18</td>
+<td>0</td>
+<td>0.29%</td>
+</tr>
+<tr>
+<td>scores</td>
+<td>9687</td>
+<td>9667</td>
+<td>20</td>
+<td>0</td>
+<td>0.21%</td>
+</tr>
+<tr>
+<td>loans</td>
+<td>3667</td>
+<td>3667</td>
+<td>0</td>
+<td>0</td>
+<td>0.00%</td>
+</tr>
+<tr>
+<td>repayments</td>
+<td>12788</td>
+<td>12788</td>
+<td>0</td>
+<td>12</td>
+<td>0.00%</td>
+</tr>
+<tr>
+<td>delinquency_snapshots</td>
+<td>14035</td>
+<td>14031</td>
+<td>4</td>
+<td>0</td>
+<td>0.03%</td>
+</tr>
+<tr>
+<td>loss_events</td>
+<td>65</td>
+<td>64</td>
+<td>1</td>
+<td>0</td>
+<td>1.54%</td>
+</tr>
+</tbody>
+</table>
+<h2>Rejections by rule</h2>
+<table>
+<thead>
+<tr>
+<th>rule</th>
+<th>records_rejected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>broken_foreign_key</td>
+<td>22</td>
+</tr>
+<tr>
+<td>duplicate_id</td>
+<td>8</td>
+</tr>
+<tr>
+<td>missing_decision_status</td>
+<td>6</td>
+</tr>
+<tr>
+<td>invalid_dpd</td>
+<td>4</td>
+</tr>
+<tr>
+<td>invalid_date</td>
+<td>3</td>
+</tr>
+<tr>
+<td>missing_id</td>
+<td>2</td>
+</tr>
+<tr>
+<td>impossible_value</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<h2>Corrections by rule</h2>
+<table>
+<thead>
+<tr>
+<th>rule</th>
+<th>corrections</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>inconsistent_label</td>
+<td>521</td>
+</tr>
+<tr>
+<td>inferred_repayment_status</td>
+<td>12</td>
+</tr>
+</tbody>
+</table>
+<h2>Why this matters downstream</h2>
+<ul>
+<li>A duplicated application would double-count approvals; a broken loan -&gt; application link
+  would put a loan in no segment; an impossible DPD would distort PAR and roll rates.</li>
+<li>When a table's rejection rate passes the threshold, an early-warning <code>data_quality</code> alert goes
+  to Data Engineering - this is how monitoring feeds back into the data layer.</li>
+</ul>
+</body></html>
